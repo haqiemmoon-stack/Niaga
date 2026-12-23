@@ -83,6 +83,11 @@ dialog{border:0;border-radius:var(--r);padding:0;width:min(600px,calc(100vw - 20
 .map{display:grid;grid-template-columns:1fr 1fr;gap:10px}.scroll{overflow-x:auto}.scroll td,.scroll th{text-align:left;white-space:nowrap;padding-right:14px}
 ol{margin:0;padding-left:20px}
 #toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:6px 8px 6px 20px;display:flex;align-items:center;gap:8px;min-height:48px;font-size:14px;z-index:9;width:max-content;max-width:calc(100vw - 24px)}#toast[hidden]{display:none}#toast button{color:#ffb394;font-weight:600;min-height:36px;padding:0 12px}
+.cell .n{display:block;margin-top:2px;font-size:12px;color:var(--mute)}
+.monh{display:flex;align-items:center;justify-content:space-between;margin:-4px -6px 8px}.monh button{width:44px;height:44px;border-radius:50%;font-size:24px;line-height:1}.monh button:disabled{opacity:.3}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.three .cell{background:var(--tray);padding:11px 10px}.three b{font-size:clamp(13.5px,4vw,19px);letter-spacing:-.03em}
+.spend{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:center;margin-top:18px}.ring{position:relative;width:176px;height:176px;flex:none}.ring svg{width:100%;height:100%;display:block}.ring div{position:absolute;inset:26px;display:grid;place-content:center;text-align:center}.ring b{font-size:18px;letter-spacing:-.04em}
+.sl{list-style:none;margin:0;padding:0;flex:1 1 240px}.sl li{display:grid;grid-template-columns:11px minmax(0,1fr) auto 38px;gap:9px;align-items:center;padding:5px 0;font-size:14px}.sl i{width:11px;height:11px;border-radius:4px}.sl span:last-child{text-align:right;color:var(--mute)}
 @media(min-width:640px){.stats.four{grid-template-columns:repeat(4,1fr)}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1000px){
  .app{display:grid;grid-template-columns:212px minmax(0,1fr);gap:26px;padding:24px}
@@ -91,7 +96,7 @@ ol{margin:0;padding-left:20px}
  .nav a:not([aria-current]):hover,.gear:hover{background:var(--tray)}
  .gear{position:static;margin-top:auto;width:auto;border-radius:99px;display:flex;align-items:center;gap:12px;padding:0 20px;font-size:14px;font-weight:500}.gear span{display:inline}
  .head{margin-top:4px}h1{font-size:36px}.card{padding:18px}
- .over{grid-template-columns:repeat(12,minmax(0,1fr))}.over>*{grid-column:span 4}.over>.w8{grid-column:span 8}.over>.stats{padding:10px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.log{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
+ .over{grid-template-columns:repeat(12,minmax(0,1fr))}.over>*{grid-column:span 4}.over>.w8{grid-column:span 8}.over>.full{grid-column:1/-1}.over>.stats{padding:10px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.log{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start}
  .stat .v{font-size:clamp(19px,1.9vw,27px)}
  .w8 .row{grid-template-columns:minmax(0,1fr) 100px 100px 96px 44px;padding:6px 6px 6px 14px}.w8 .row>*{grid-row:1!important}.w8 .row .t{grid-column:1}.w8 .row .a{grid-column:2}.w8 .row .st{grid-column:3;font-size:13px;text-align:left;padding-left:10px}.w8 .row .m{grid-column:4}.w8 .row .m span{display:none}.w8 .row .e{grid-column:5}
  #act{margin-top:0}.w8 .row.hd{display:grid;background:var(--tray);border:0;border-radius:14px 14px 0 0;color:var(--mute);font-size:13px;margin-top:14px;min-height:40px}.w8 .row.hd *{font-weight:500}
@@ -163,10 +168,13 @@ const safeUrl=u=>{try{const x=new URL(String(u).trim());return/^https?:$/.test(x
 const P={home:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>',watch:'<circle cx="12" cy="12" r="6"/><path d="M12 9.5V12l1.7 1M9 6l.6-3h4.8l.6 3M9 18l.6 3h4.8l.6-3"/>',bundle:'<path d="M8 4 3 7l2 4 2-1v10h10V10l2 1 2-4-5-3c-1 2.700-7 2.700-8 0z"/>',box:'<path d="m12 3 8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>',plus:'<path d="M12 5v14M5 12h14"/>',cash:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h1"/>',up:'<path d="M4 17l5-5 4 3 7-8M15 7h5v5"/>',out:'<path d="M7 17 17 7M9 7h8v8"/>',dots:'<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]}</svg>`;
 const TABS=[['overview','Overview','home'],['watches','Watches','watch'],['bundles','Bundles','bundle'],['batches','Buyee Batches','box'],['log','Quick Log','plus']];
-const CAT={watch:'Watch',bundle:'Bundle'},TYPE={buy:'Buy',cost:'Extra cost',sale:'Sale'};
+const CAT={watch:'Watch',bundle:'Bundle'},TYPE={buy:'Buy',cost:'Extra cost',sale:'Sale',move:'Move'};
+const FUND={watch:'Watches',bundle:'Bundles'},otherF=f=>f==='watch'?'bundle':'watch';
+const MV={transfer:'Transfer',in:'Money added',out:'Money taken out'};
+const CT=['Japan shipping & Buyee','Postage to buyer','Platform fees','Packaging','Repair & parts','Other'];
 
 /* ---------- storage ---------- */
-const blank=()=>({v:2,entries:[],batches:['BOX-01','BOX-02'],opening:0,rate:'',hook:'',pending:{}});
+const blank=()=>({v:2,entries:[],batches:['BOX-01','BOX-02'],opening:0,opens:null,openDate:'',rate:'',hook:'',pending:{}});
 let S=blank(),canSave=true;
 function load(){
   let raw=null;
@@ -185,7 +193,7 @@ const byId=id=>S.entries.find(e=>e.id===id);
 const parent=e=>{const p=e.itemId&&byId(e.itemId);return p&&p.type==='buy'?p:null};
 const batchOf=e=>(parent(e)||e).batch||'';
 const catOf=e=>(parent(e)||e).cat||'';
-const nameOf=e=>e.item||parent(e)?.item||(e.type==='cost'?'Extra cost':'Untitled');
+const nameOf=e=>e.item||(e.type==='move'?MV[e.mv]:e.type==='cost'&&e.ctype)||parent(e)?.item||(e.type==='cost'?'Extra cost':'Untitled');
 
 /* ---------- calculations ---------- */
 function calc(){
@@ -197,7 +205,7 @@ function calc(){
     if(e.batch){const b=bt(e.batch);b.buys+=e.amount;b.items.push(it)}
   }
   for(const e of S.entries){
-    if(e.type==='buy')continue;
+    if(e.type==='buy'||e.type==='move')continue;
     const p=parent(e),it=p&&items.get(p.id),bn=batchOf(e);
     if(e.type==='sale'){
       t.sales+=e.amount;if(cat[catOf(e)])cat[catOf(e)].sales+=e.amount;if(bn)bt(bn).sales+=e.amount;
@@ -222,10 +230,59 @@ function calc(){
     t.profit+=i.profit;const c=cat[i.e.cat];if(c){c.profit+=i.profit;c.unsold+=i.left;c.stock+=i.cost*i.left/i.qty}
   }
   t.unsold=[...items.values()].reduce((s,i)=>s+i.left,0);
-  t.cash=num(S.opening)+t.sales-t.buys-t.costs;
-  return{items:[...items.values()],map:items,batches:Object.values(B).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})),t,cat};
+  const c={items:[...items.values()],map:items,B,batches:Object.values(B).sort((a,b)=>a.name.localeCompare(b.name,'en',{numeric:true})),t,cat};
+  c.cash=S.opens?{watch:num(S.opens.watch),bundle:num(S.opens.bundle),none:0}:{watch:0,bundle:0,none:num(S.opening)};
+  /* entries dated before the opening balance are already inside it */
+  for(const e of S.entries)if(!S.openDate||(e.date||'')>=S.openDate){const x=flow(e,c);for(const k in x)c.cash[k]+=x[k]}
+  t.cash=c.cash.watch+c.cash.bundle+c.cash.none;
+  return c;
 }
-const ST={unsold:['Unsold','#ff6a35'],part:['Part sold','#d59a00'],sold:['Sold','#1fa37d'],sale:['Sale','#1fa37d'],cost:['Cost','#8b8983']};
+/* which fund an entry's cash belongs to: {watch,bundle,none}, adding up to the amount */
+function split(e,c){
+  const a=e.amount,o={watch:0,bundle:0,none:0},k=(e.type==='cost'&&!parent(e)&&e.fund)||catOf(e);
+  if(FUND[k]){o[k]=a;return o}
+  const it=e.type==='cost'&&batchOf(e)?(c.B[batchOf(e)]?.items||[]).filter(i=>FUND[i.e.cat]):[];
+  if(!it.length){o.none=a;return o}
+  const all=it.reduce((s,i)=>s+i.e.amount,0),w=it.filter(i=>i.e.cat==='watch');
+  o.watch=r2(a*(all?w.reduce((s,i)=>s+i.e.amount,0)/all:w.length/it.length));o.bundle=r2(a-o.watch);return o;
+}
+function flow(e,c){
+  if(e.type==='move'){const o={watch:0,bundle:0,none:0};if(!FUND[e.fund])return o;o[e.fund]=e.mv==='in'?e.amount:-e.amount;if(e.mv==='transfer')o[otherF(e.fund)]=e.amount;return o}
+  const o=split(e,c);if(e.type!=='sale')for(const k in o)o[k]=-o[k];return o;
+}
+/* one month, for 'all' or one fund. Profit uses the same rules as Total profit, so the months add up to it. */
+function month(m,f,c){
+  const r={sales:0,cost:0,gen:0,spent:0,n:0,noCost:0,kinds:Array(8).fill(0)};
+  const part=e=>f==='all'?e.amount:split(e,c)[f];
+  for(const e of S.entries){
+    if(!(e.date||'').startsWith(m)||e.type==='move')continue;
+    const a=part(e);if(!a)continue;r.n++;
+    if(e.type==='sale'){r.sales+=a;const p=parent(e),i=p&&c.map.get(p.id);if(i)r.cost+=i.cost*(e.qty||1)/i.qty;else r.noCost++;continue}
+    r.spent+=a;
+    if(e.type==='buy'){r.kinds[e.cat==='bundle'?1:e.cat==='watch'?0:7]+=a;continue}
+    const t=CT.indexOf(e.ctype);r.kinds[2+(t<0?5:t)]+=a;
+    if(!parent(e)&&!(batchOf(e)&&c.B[batchOf(e)]?.items.length))r.gen+=a;
+  }
+  r.profit=r.sales-r.cost-r.gen;return r;
+}
+const addM=(m,n)=>{const[y,x]=m.split('-').map(Number);return iso(new Date(y,x-1+n,1)).slice(0,7)};
+const mName=(m,o={month:'long',year:'numeric'})=>new Date(m+'-01T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',...o});
+let mo=today().slice(0,7),mf='all';
+const KIND=['Watches bought','Bundles bought',...CT],KC=['#ff6a35','#201f1b','#257de0','#d59a00','#1fa37d','#ee7fac','#6a4ce2','#a3a19b'];
+function monthCard(c){
+  const r=month(mo,mf,c),pm=addM(mo,-1),p=month(pm,mf,c),d=r2(r.profit-p.profit),now=today().slice(0,7);
+  const R=74,C=2*Math.PI*R,many=r.kinds.filter(x=>x>0).length>1;let o=0;
+  const arcs=r.kinds.map((v,i)=>{if(v<=0)return'';const L=v/r.spent*C,x=`<circle cx="88" cy="88" r="${R}" stroke="${KC[i]}" stroke-dasharray="${Math.max(1,L-(many?2:0))} ${C}" stroke-dashoffset="${-o}"><title>${esc(KIND[i])}: ${rm(v)}</title></circle>`;o+=L;return x}).join('');
+  return`<div class="monh"><button id="mprev" data-act="mon" data-v="-1" aria-label="Previous month">‹</button><h2 aria-live="polite">${mName(mo)}</h2><button id="mnext" data-act="mon" data-v="1" aria-label="Next month"${mo>=now?' disabled':''}>›</button></div>
+  <div class="seg" role="group" aria-label="Fund">${[['all','All'],['watch','Watches'],['bundle','Bundles']].map(([v,n])=>`<button id="mf-${v}" data-act="mfund" data-v="${v}" aria-pressed="${mf===v}">${n}</button>`).join('')}</div>
+  <div class="three"><div class="cell sm">Sales<b>${rm(r.sales)}</b></div><div class="cell sm">Expenses<b>${rm(r.spent)}</b></div><div class="cell sm">Profit<b class="${r.profit<0?'bad':r.profit>0?'good':''}">${rm(r.profit)}</b></div></div>
+  ${r.n&&p.n?`<p class="mute sm" style="margin-top:10px">${d?`Profit is ${rm(Math.abs(d))} ${d>0?'more':'less'} than in`:'Same profit as'} ${mName(pm,{month:'long'})}</p>`:''}
+  ${r.spent?`<div class="spend"><div class="ring"><svg viewBox="0 0 176 176" role="img" aria-label="Spending by type, listed next to the chart"><g transform="rotate(-90 88 88)" fill="none" stroke-width="20">${arcs}</g></svg><div><span class="mute sm">Spent</span><b>${rm(r.spent)}</b></div></div><ul class="sl">${r.kinds.map((v,i)=>v>0?`<li><i style="background:${KC[i]}"></i><span>${esc(KIND[i])}</span><b>${rm(v)}</b><span>${v/r.spent<.01?'<1':Math.round(v/r.spent*100)}%</span></li>`:'').join('')}</ul></div>`:`<div class="empty">Nothing spent in ${mName(mo)}${mf==='all'?'':' from this fund'}. Buys and costs will show here by type.</div>`}
+  <details id="mdet"><summary>How profit is worked out</summary><table><tr><td>Sales</td><td>${rm(r.sales)}</td></tr><tr><td>Cost of items sold (modal)</td><td>${rm(-r.cost)}</td></tr><tr><td>General costs</td><td>${rm(-r.gen)}</td></tr><tr><td><b>Profit</b></td><td><b>${rm(r.profit)}</b></td></tr></table><p class="mute sm" style="margin-top:8px">Stock you buy, and costs added to it, count against profit when the item sells.</p></details>
+  ${r.noCost?`<p class="sm bad" style="margin-top:8px">${r.noCost} sale${r.noCost>1?'s are':' is'} not linked to a buy, so the real profit may be lower.</p>`:''}`;
+}
+function drawMonth(){const id=document.activeElement?.id,open=$('#mdet')?.open;$('#month').innerHTML=monthCard(calc());if(open)$('#mdet').open=true;if(id)document.getElementById(id)?.focus({preventScroll:true})}
+const ST={unsold:['Unsold','#ff6a35'],part:['Part sold','#d59a00'],sold:['Sold','#1fa37d'],sale:['Sale','#1fa37d'],cost:['Cost','#8b8983'],move:['Moved','#257de0']};
 const stat=(e,c)=>e.type==='buy'?c.map.get(e.id).status:e.type;
 const newest=(a,b)=>(b.date||'').localeCompare(a.date||'')||(b.at||0)-(a.at||0);
 
@@ -236,8 +293,8 @@ const greet=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'
 const statCard=(l,v,n,i,o='')=>`<div class="stat ${o}"><div class="l">${l}${i?ic(i):''}</div><div><div class="v">${v}</div><div class="n">${n}</div></div></div>`;
 const drive=u=>safeUrl(u)?`<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">Drive ↗</a>`:'';
 
-function rows(list,c){return list.map(e=>{const s=ST[stat(e,c)],sub=[TYPE[e.type],CAT[catOf(e)],batchOf(e)].filter(Boolean).map(esc).join(' · ');
-  return`<div class="row"><div class="t">${esc(nameOf(e))} <span class="sm">${drive(e.drive)}</span></div><div class="a">${e.type==='sale'?'+':'−'}${rm(e.amount)}</div><div class="m"><span>${sub} · </span>${fd(e.date,(e.date||'').slice(0,4)!==today().slice(0,4))}</div><div class="st dot" style="--c:${s[1]}">${s[0]}</div><button class="e" data-act="edit" data-id="${esc(e.id)}" aria-label="Edit ${esc(nameOf(e))}">${ic('dots')}</button></div>`}).join('')}
+function rows(list,c){return list.map(e=>{const s=ST[stat(e,c)],sub=(e.type==='move'?[e.mv==='transfer'?FUND[e.fund]+' to '+FUND[otherF(e.fund)]:FUND[e.fund]]:[TYPE[e.type],CAT[catOf(e)]||(e.type==='cost'&&FUND[e.fund]),batchOf(e)]).filter(Boolean).map(esc).join(' · ');
+  return`<div class="row"><div class="t">${esc(nameOf(e))} <span class="sm">${drive(e.drive)}</span></div><div class="a">${e.type==='sale'||e.mv==='in'?'+':e.mv==='transfer'?'':'−'}${rm(e.amount)}</div><div class="m"><span>${sub} · </span>${fd(e.date,(e.date||'').slice(0,4)!==today().slice(0,4))}</div><div class="st dot" style="--c:${s[1]}">${s[0]}</div><button class="e" data-act="edit" data-id="${esc(e.id)}" aria-label="Edit ${esc(nameOf(e))}">${ic('dots')}</button></div>`}).join('')}
 
 function activity(c){
   const k=q.trim().toLowerCase();
@@ -281,14 +338,15 @@ overview(c){
   const pend=Object.keys(S.pending).length;
   return head(greet(),`${fd(addD(today(),-29))} – ${fd(today())}`,`<button class="btn k" data-act="new" data-type="buy">${ic('plus')}Quick Log</button>`)+
   `<div class="grid over">
-  <section class="card"><div class="top"><span class="mute sm">Cash balance</span><button class="link" data-act="opening">Set opening cash</button></div><div class="big">${rm(t.cash)}</div><p class="mute sm">Opening ${rm(num(S.opening))} + sales − all costs</p>
+  <section class="card"><div class="top"><span class="mute sm">Cash balance</span><button class="link" data-act="opening">Set opening cash</button></div><div class="big">${rm(t.cash)}</div><p class="mute sm">${S.opens||S.opening?`Opening ${rm(num(S.opening))}${S.openDate?' on '+fd(S.openDate):''} + sales − all costs`:'Set the cash you already have to start'}</p>
    <div class="two" style="margin-top:14px"><button class="btn k" data-act="new" data-type="sale">Log sale</button><button class="btn" data-act="new" data-type="buy">Log buy</button></div>
-   <div class="tray"><h3 class="sm">Stock on hand, at cost</h3><div class="two" style="margin-top:8px"><div class="cell sm">Watches<b>${rm(c.cat.watch.stock)}</b></div><div class="cell sm">Bundles<b>${rm(c.cat.bundle.stock)}</b></div></div></div></section>
+   <div class="tray"><div class="top"><h3 class="sm">Your funds</h3><button class="link" style="margin:-12px 0" data-act="new" data-type="move">Move money</button></div><div class="two" style="margin-top:8px">${Object.keys(FUND).map(k=>`<div class="cell sm">${FUND[k]}<b style="font-size:19px;letter-spacing:-.03em">${rm(c.cash[k])}</b><span class="n">+ ${rm(c.cat[k].stock)} in stock</span></div>`).join('')}</div>${Math.abs(c.cash.none)>.004?`<p class="mute sm" style="margin-top:10px">${rm(c.cash.none)} isn't in either fund. ${S.opens?'Edit costs or sales with no category to choose one.':'Set opening cash to split it.'}</p>`:''}</div></section>
+  <section class="card w8" id="month" aria-label="This month">${monthCard(c)}</section>
   <section class="card stats" aria-label="Totals">${statCard('Total sales',rm(t.sales),'All time','cash','o')}${statCard('Total profit',rm(t.profit),t.noCost?`${t.noCost} sale${t.noCost>1?'s':''} without a cost`:'After costs','up')}${statCard('Items unsold',t.unsold,'Not sold yet','box')}${statCard('Total spent',rm(t.buys+t.costs),'Buys + extra costs','out')}</section>
   <section class="card">${chart()}</section>
   <div class="grid" style="align-content:start"><section class="card"><div class="top"><h2>Batch break-even</h2><a class="link" style="line-height:44px;text-decoration:none" href="#batches">View all</a></div>${c.batches.map(b=>`<div class="bt"><div class="top"><h3>${esc(b.name)}</h3><b>${pct(b)}</b></div>${progress(b)}</div>`).join('')}</section>
   <section class="card"><h2>Unsold over 30 days</h2>${old.length?old.map(i=>`<div class="bt top" style="flex-wrap:nowrap"><div><h3>${esc(nameOf(i.e))}</h3><p class="mute sm">${i.age} days · ${i.left} left · cost ${rm(i.cost*i.left/i.qty)}</p></div><button class="btn s" data-act="sell" data-id="${esc(i.e.id)}">Sell</button></div>`).join(''):`<div class="empty">${t.unsold?'Nothing has been sitting longer than 30 days.':'No unsold stock.'}</div>`}${nd?`<p class="mute sm" style="margin-top:8px">${nd} unsold item${nd>1?'s have':' has'} no date, so age is unknown.</p>`:''}</section></div>
-  <section class="card w8"><div class="top"><h2>Recent activity</h2><div class="tools"><input id="q" type="search" placeholder="Search" aria-label="Search activity" value="${esc(q)}"><select id="flt" aria-label="Filter by status">${[['all','All status'],...Object.entries(ST).map(([k,v])=>[k,v[0]])].map(([k,v])=>`<option value="${k}"${k===flt?' selected':''}>${v}</option>`).join('')}</select></div></div><div id="act">${activity(c)}</div></section>
+  <section class="card w8 full"><div class="top"><h2>Recent activity</h2><div class="tools"><input id="q" type="search" placeholder="Search" aria-label="Search activity" value="${esc(q)}"><select id="flt" aria-label="Filter by status">${[['all','All status'],...Object.entries(ST).map(([k,v])=>[k,v[0]])].map(([k,v])=>`<option value="${k}"${k===flt?' selected':''}>${v}</option>`).join('')}</select></div></div><div id="act">${activity(c)}</div></section>
   </div>${pend&&S.hook?`<p class="mute sm" style="margin-top:12px">${pend} change${pend>1?'s':''} not in Google Sheets yet. <button class="link" data-act="sync">Sync now</button></p>`:''}`;
 },
 cat(c,k,title,sub){
@@ -310,12 +368,12 @@ batches(c){
 },
 log(c){
   form??=newForm('buy');
-  return head(form.id?'Edit entry':'Quick Log',form.id?'Change and save':'Buy, extra cost or sale')+`<div class="grid log"><section class="card"><form class="f" id="form" novalidate>${formHtml(c)}</form></section><section class="card"><h2>Just logged</h2>${S.entries.length?rows([...S.entries].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,5),c):'<div class="empty">No entries yet.</div>'}</section></div>`;
+  return head(form.id?'Edit entry':'Quick Log',form.id?'Change and save':'Buy, cost, sale or money moved')+`<div class="grid log"><section class="card"><form class="f" id="form" novalidate>${formHtml(c)}</form></section><section class="card"><h2>Just logged</h2>${S.entries.length?rows([...S.entries].sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,5),c):'<div class="empty">No entries yet.</div>'}</section></div>`;
 }};
 
 /* ---------- quick log ---------- */
-const newForm=(type,x={})=>({type,date:today(),cat:'watch',batch:'',item:'',itemId:'',qty:1,cur:type==='buy'?'JPY':'MYR',jpy:'',rate:S.rate,fee:type==='buy',amount:'',drive:'',note:'',...x});
-const formAmt=f=>f.type!=='sale'&&f.cur==='JPY'?r2((num(f.jpy)+(f.fee?FEE:0))*num(f.rate)/100):r2(num(f.amount));
+const newForm=(type,x={})=>({type,date:today(),cat:'watch',batch:'',item:'',itemId:'',qty:1,cur:type==='buy'?'JPY':'MYR',jpy:'',rate:S.rate,fee:type==='buy',amount:'',drive:'',note:'',fund:type==='move'?'watch':'',mv:'transfer',ctype:CT[0],...x});
+const formAmt=f=>(f.type==='buy'||f.type==='cost')&&f.cur==='JPY'?r2((num(f.jpy)+(f.fee?FEE:0))*num(f.rate)/100):r2(num(f.amount));
 const opt=(v,l,s)=>`<option value="${esc(v)}"${v===s?' selected':''}>${esc(l)}</option>`;
 const segs=(n,o)=>`<div class="seg" role="group">${o.map(([v,l])=>`<button type="button" id="s-${n}-${v}" data-act="seg" data-n="${n}" data-v="${v}" aria-pressed="${form[n]===v}">${l}</button>`).join('')}</div>`;
 const inp=(n,l,a='')=>`<label>${l}<input id="f-${n}" name="${n}" value="${esc(form[n])}" ${a}></label>`;
@@ -325,24 +383,40 @@ function formHtml(c){
   const io=its.map(i=>opt(i.e.id,`${nameOf(i.e)}${i.e.batch?' · '+i.e.batch:''}${f.type==='sale'?` (${i.left} left)`:''}`,f.itemId)).join('');
   const batch=()=>`<label>Batch<select id="f-batch" name="batch">${opt('','No batch',f.batch)}${bs.map(b=>opt(b,b,f.batch)).join('')}</select></label>`;
   const cat=`<div><span class="lb" style="margin-bottom:6px">Category</span>${segs('cat',[['watch','Watch'],['bundle','Bundle']])}</div>`;
-  let h=segs('type',[['buy','Buy'],['cost','Extra cost'],['sale','Sale']]);
+  let h=f.id&&f.type==='move'?'':segs('type',[['buy','Buy'],['cost','Extra cost'],['sale','Sale'],...(f.id?[]:[['move','Move']])]);
+  if(f.type==='move'){const n=f.fund==='bundle'?'bundles':'watches';
+    h+=`<label>What are you doing?<select id="f-mv" name="mv">${opt('transfer','Move between funds',f.mv)}${opt('in','Add money to a fund',f.mv)}${opt('out','Take money out',f.mv)}${f.id?'':opt('fix','Correct a balance',f.mv)}</select></label><div><span class="lb" style="margin-bottom:6px">${f.mv==='transfer'?'From':'Fund'}</span>${segs('fund',[['watch','Watches'],['bundle','Bundles']])}</div>`;
+    h+=`<p class="mute sm">${f.mv==='transfer'?`Goes to ${f.fund==='bundle'?'watches':'bundles'}. `:''}The app shows ${rm(c.cash[f.fund])} for ${n}. This never counts as profit or expense.</p>`}
   if(f.type==='buy')h+=cat+inp('item','Item name','autocomplete="off"')+`<div class="two">${batch()}${inp('qty','Quantity','type="number" inputmode="numeric" min="1" step="1"')}</div>`;
   if(f.type==='sale'){h+=`<label>Item sold<select id="f-itemId" name="itemId">${opt('','Not in stock list',f.itemId)}${io}</select></label>`;
     if(!f.itemId)h+=cat+inp('item','Item name','autocomplete="off"')+batch()+`<p class="mute sm">Without a linked item, the whole sale counts as profit.</p>`;
     h+=inp('qty','Quantity sold','type="number" inputmode="numeric" min="1" step="1"')}
   if(f.type==='cost'){const v=f.itemId?'i:'+f.itemId:f.batch?'b:'+f.batch:'';
-    h+=`<label>Cost for<select id="f-target" name="target">${opt('','General business cost',v)}<optgroup label="Whole batch">${bs.map(b=>opt('b:'+b,b,v)).join('')}</optgroup>${its.length?`<optgroup label="One item">${its.map(i=>opt('i:'+i.e.id,nameOf(i.e)+(i.e.batch?' · '+i.e.batch:''),v)).join('')}</optgroup>`:''}</select></label>`+inp('item','What for?','placeholder="Shipping, servicing, watch strap" autocomplete="off"')}
-  if(f.type!=='sale')h+=segs('cur',[['JPY','JPY → MYR'],['MYR','MYR']]);
-  if(f.type!=='sale'&&f.cur==='JPY')h+=`<div class="tray" style="margin:0;display:grid;gap:12px"><div class="two">${inp('jpy','Price (¥)','type="number" inputmode="decimal" min="0" step="any"')}${inp('rate','Rate: ¥100 = RM','type="number" inputmode="decimal" min="0" step="any"')}</div><label class="sw">Buyee fee ¥${FEE}<input type="checkbox" id="f-fee" name="fee"${f.fee?' checked':''}></label><div class="calc" id="calc" aria-live="polite">${calcHtml()}</div></div>`;
-  else h+=inp('amount',f.type==='sale'?'Sale price (RM)':'Amount (RM)','type="number" inputmode="decimal" min="0" step="0.01"');
-  h+=inp('date','Date',`type="date"`)+inp('drive','Google Drive link (optional)','type="url" inputmode="url" placeholder="https://drive.google.com/…"')+`<label>Note (optional)<textarea id="f-note" name="note" rows="2">${esc(f.note)}</textarea></label><p class="bad sm" id="err" role="alert"></p><div class="wrap"><button class="btn k" style="flex:1">${f.id?'Save changes':'Save'}</button>${f.id?`<button type="button" class="btn" data-act="cancel">Cancel</button><button type="button" class="btn bad" data-act="del" data-id="${esc(f.id)}">Delete</button>`:''}</div>`;
+    h+=`<label>Cost for<select id="f-target" name="target">${opt('','General business cost',v)}<optgroup label="Whole batch">${bs.map(b=>opt('b:'+b,b,v)).join('')}</optgroup>${its.length?`<optgroup label="One item">${its.map(i=>opt('i:'+i.e.id,nameOf(i.e)+(i.e.batch?' · '+i.e.batch:''),v)).join('')}</optgroup>`:''}</select></label>`+inp('item','What for?','placeholder="Shipping, servicing, watch strap" autocomplete="off"')+`<label>Cost type<select id="f-ctype" name="ctype">${CT.map(t=>opt(t,t,CT.includes(f.ctype)?f.ctype:'Other')).join('')}</select></label>`;
+    if(!f.itemId)h+=`<div><span class="lb" style="margin-bottom:6px">Paid from</span>${segs('fund',[...(f.batch?[['','Auto split']]:[]),['watch','Watches'],['bundle','Bundles']])}${f.batch?'<p class="mute sm" style="margin-top:6px">Auto split shares it by what the watches and bundles in this batch cost.</p>':''}</div>`}
+  if(f.type==='buy'||f.type==='cost')h+=segs('cur',[['JPY','JPY → MYR'],['MYR','MYR']]);
+  if((f.type==='buy'||f.type==='cost')&&f.cur==='JPY')h+=`<div class="tray" style="margin:0;display:grid;gap:12px"><div class="two">${inp('jpy','Price (¥)','type="number" inputmode="decimal" min="0" step="any"')}${inp('rate','Rate: ¥100 = RM','type="number" inputmode="decimal" min="0" step="any"')}</div><label class="sw">Buyee fee ¥${FEE}<input type="checkbox" id="f-fee" name="fee"${f.fee?' checked':''}></label><div class="calc" id="calc" aria-live="polite">${calcHtml()}</div></div>`;
+  else h+=inp('amount',f.type==='sale'?'Sale price (RM)':f.type==='move'&&f.mv==='fix'?'Real balance now (RM)':'Amount (RM)','type="number" inputmode="decimal" min="0" step="0.01"');
+  if(!(f.type==='move'&&f.mv==='fix'))h+=inp('date','Date',`type="date"`)+(S.openDate&&f.date&&f.date<S.openDate?`<p class="mute sm">Before your opening balance (${fd(S.openDate)}), so your funds won't change.</p>`:'');
+  if(f.type!=='move')h+=inp('drive','Google Drive link (optional)','type="url" inputmode="url" placeholder="https://drive.google.com/…"');
+  h+=`<label>Note (optional)<textarea id="f-note" name="note" rows="2">${esc(f.note)}</textarea></label><p class="bad sm" id="err" role="alert"></p><div class="wrap"><button class="btn k" style="flex:1">${f.id?'Save changes':'Save'}</button>${f.id?`<button type="button" class="btn" data-act="cancel">Cancel</button><button type="button" class="btn bad" data-act="del" data-id="${esc(f.id)}">Delete</button>`:''}</div>`;
   return h;
 }
 function drawForm(){const id=document.activeElement?.id;$('#form').innerHTML=formHtml(calc());if(id)document.getElementById(id)?.focus()}
 function submit(){
   const f=form,c=calc(),err=(m,id)=>{$('#err').textContent=m;document.getElementById(id)?.focus()};
-  const amt=formAmt(f),jp=f.type!=='sale'&&f.cur==='JPY',qty=Math.floor(num(f.qty))||0,orig=f.id&&byId(f.id);
-  if(!f.item.trim()&&!(f.itemId&&f.type==='sale'))return err(f.type==='cost'?'Enter what this cost is for.':'Enter an item name.','f-item');
+  const amt=formAmt(f),jp=(f.type==='buy'||f.type==='cost')&&f.cur==='JPY',qty=Math.floor(num(f.qty))||0,orig=f.id&&byId(f.id);
+  if(f.type==='move'){
+    const fix=f.mv==='fix',diff=fix?r2(amt-c.cash[f.fund]):0;
+    if(fix?String(f.amount).trim()==='':!(amt>0))return err(fix?'Enter the real balance.':'Enter an amount above RM0.','f-amount');
+    if(fix&&!diff)return err('That already matches. Nothing to correct.','f-amount');
+    if(!fix&&!f.date)return err('Pick a date.','f-date');
+    const e={...(orig||{}),id:f.id||uid(),at:orig?.at||Date.now(),type:'move',mv:fix?(diff>0?'in':'out'):f.mv,fund:f.fund,date:fix?today():f.date,cat:'',batch:'',item:fix?'Balance correction':orig?.item||'',itemId:'',qty:1,jpy:0,rate:0,fee:false,amount:fix?Math.abs(diff):amt,drive:'',note:f.note.trim()};
+    if(!commit(()=>{const i=S.entries.findIndex(x=>x.id===e.id);i<0?S.entries.push(e):S.entries[i]=e;S.pending[e.id]='upsert'}))return;
+    form=newForm('move',{fund:e.fund});render();toast(`Saved: ${nameOf(e)}, ${rm(e.amount)}`);sync();return;
+  }
+  if(!f.item.trim()&&f.type!=='cost'&&!(f.itemId&&f.type==='sale'))return err('Enter an item name.','f-item');
+  if(f.type==='cost'&&!f.itemId&&!f.batch&&!f.fund)return err('Choose which fund paid for this.','s-fund-watch');
   if(f.type!=='cost'&&qty<1)return err('Quantity must be at least 1.','f-qty');
   if(jp&&!(num(f.jpy)>0))return err('Enter the price in yen.','f-jpy');
   if(jp&&!(num(f.rate)>0))return err('Enter the rate: how many RM for ¥100.','f-rate');
@@ -351,7 +425,7 @@ function submit(){
   if(f.drive.trim()&&!safeUrl(f.drive))return err('Link must start with https://','f-drive');
   if(f.type==='sale'&&f.itemId){const i=c.map.get(f.itemId),own=orig&&orig.type==='sale'&&orig.itemId===f.itemId?orig.qty||1:0;if(i&&qty>i.qty-i.sold+own)return err(`Only ${i.qty-i.sold+own} left.`,'f-qty')}
   if(orig&&orig.type==='buy'){const n=S.entries.filter(e=>e.itemId===f.id);if(f.type!=='buy'&&n.length)return err('This item has linked sales or costs, so it must stay a buy.','s-type-buy');if(qty<c.map.get(f.id).sold)return err('More than this quantity is already sold.','f-qty')}
-  const e={...(orig||{}),id:f.id||uid(),at:orig?.at||Date.now(),type:f.type,date:f.date,cat:f.type==='cost'?'':f.cat,batch:f.batch,item:f.item.trim(),itemId:f.type==='buy'?'':f.itemId,qty:f.type==='cost'?1:qty,jpy:jp?num(f.jpy):0,rate:jp?num(f.rate):0,fee:jp&&f.fee,amount:amt,drive:safeUrl(f.drive),note:f.note.trim()};
+  const e={...(orig||{}),id:f.id||uid(),at:orig?.at||Date.now(),type:f.type,date:f.date,cat:f.type==='cost'?'':f.cat,batch:f.batch,item:f.item.trim(),itemId:f.type==='buy'?'':f.itemId,qty:f.type==='cost'?1:qty,jpy:jp?num(f.jpy):0,rate:jp?num(f.rate):0,fee:jp&&f.fee,amount:amt,drive:safeUrl(f.drive),note:f.note.trim(),fund:f.type==='cost'&&!f.itemId?f.fund:'',mv:'',ctype:f.type==='cost'?f.ctype:''};
   if(e.itemId){const p=byId(e.itemId);e.cat=p.cat;e.batch=p.batch;if(e.type==='sale')e.item=p.item}
   if(!commit(()=>{
     const i=S.entries.findIndex(x=>x.id===e.id);i<0?S.entries.push(e):S.entries[i]=e;S.pending[e.id]='upsert';
@@ -364,17 +438,17 @@ function del(id){
   const e=byId(id),n=S.entries.filter(x=>x.itemId===id).length;
   if(!e||!confirm(`Delete "${nameOf(e)}"?${n?` Its ${n} linked sale/cost entr${n>1?'ies':'y'} will stay, but no longer linked.`:''}`))return;
   const snap=JSON.stringify(S.entries);
-  if(!commit(()=>{S.entries=S.entries.filter(x=>x.id!==id);S.entries.forEach(x=>{if(x.itemId===id){x.itemId='';S.pending[x.id]='upsert'}});S.pending[id]='delete'}))return;
+  if(!commit(()=>{S.entries=S.entries.filter(x=>x.id!==id);S.entries.forEach(x=>{if(x.itemId===id){x.itemId='';if(x.type==='cost'&&!x.batch)x.fund=e.cat;S.pending[x.id]='upsert'}});S.pending[id]='delete'}))return;
   form=null;location.hash='overview';render();
   toast('Deleted','Undo',()=>{const o=JSON.parse(snap),back=o.filter(x=>x.id===id||x.itemId===id);commit(()=>{back.forEach(x=>{const i=S.entries.findIndex(y=>y.id===x.id);i<0?S.entries.push(x):S.entries[i]=x;S.pending[x.id]='upsert'})});render();sync()});
   sync();
 }
 
 /* ---------- CSV ---------- */
-const COL=['id','date','type','category','batch','item','item_id','quantity','jpy','rate_per_100_jpy','buyee_fee_jpy','amount_myr','drive_link','note','logged_at','original'];
+const COL=['id','date','type','category','batch','item','item_id','quantity','jpy','rate_per_100_jpy','buyee_fee_jpy','amount_myr','drive_link','note','logged_at','original','fund','move','cost_type'];
 const guard=v=>typeof v==='string'&&/^[=+\-@'\t\r]/.test(v)?"'"+v:v;
 const unguard=v=>/^'[=+\-@'\t\r]/.test(v)?v.slice(1):v;
-const toRow=e=>[e.id,e.date,e.type,catOf(e),batchOf(e),nameOf(e),e.itemId||'',e.qty||1,e.jpy||'',e.rate||'',e.fee?FEE:'',e.amount,e.drive||'',e.note||'',e.at||'',e.raw?JSON.stringify(e.raw):''].map(guard);
+const toRow=e=>[e.id,e.date,e.type,catOf(e),batchOf(e),nameOf(e),e.itemId||'',e.qty||1,e.jpy||'',e.rate||'',e.fee?FEE:'',e.amount,e.drive||'',e.note||'',e.at||'',e.raw?JSON.stringify(e.raw):'',e.fund||'',e.mv||'',e.ctype||''].map(guard);
 function exportCsv(){
   if(!S.entries.length)return toast('No entries to export yet');
   const csv='\ufeff'+[COL,...[...S.entries].sort(newest).map(toRow)].map(r=>r.map(v=>{v=String(v);return/[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\r\n');
@@ -416,7 +490,7 @@ function convert(I){
   I.rows.forEach((r,n)=>{
     const oid=g(r,'id'),ok=oid!==undefined&&oid!=='',k=ok?String(oid):'#'+n;seen[k]=(seen[k]||0)+1;
     const id=I.own&&ok?String(oid):base+k+(seen[k]>1?'~'+seen[k]:'');
-    const ts=String(g(r,'type')??'').toLowerCase(),type=/sale|sold|sell|jual/.test(ts)?'sale':/cost|kos|extra|expense|fee|ship|post/.test(ts)?'cost':'buy';
+    const ts=String(g(r,'type')??'').toLowerCase(),type=I.own&&ts==='move'?'move':/sale|sold|sell|jual/.test(ts)?'sale':/cost|kos|extra|expense|fee|ship|post/.test(ts)?'cost':'buy';
     const cs=String(g(r,'cat')??'').toLowerCase(),cat=/watch|wrist|jam/.test(cs)?'watch':/bundle|thrift|japan|cloth|baju/.test(cs)?'bundle':I.def;
     const jpy=num(g(r,'jpy'));let rate=num(g(r,'rate'));if(rate&&rate<.2)rate=r2(rate*1e4)/100;
     const fv=g(r,'fee'),fee=fv===true||(!!fv&&!/^(false|no|0|off|tidak)$/i.test(String(fv)));
@@ -425,9 +499,9 @@ function convert(I){
     if(!amount&&jpy&&rate&&type!=='sale')amount=r2((jpy+(fee?FEE:0))*rate/100);
     let raw=r;if(I.own){try{raw=r.original?JSON.parse(r.original):undefined}catch{raw=undefined}}
     const b=String(g(r,'batch')??'').trim(),bm=b.match(/^box[\s\-_]*0*(\d+)$/i);
-    const e={id,at:(I.own&&num(r.logged_at))||n+1,type,date:pDate(g(r,'date')),cat:type==='cost'?'':cat,batch:bm?'BOX-'+bm[1].padStart(2,'0'):b,item:String(g(r,'item')??'').trim(),itemId:'',ref:g(r,'ref'),qty:type==='cost'?1:Math.max(1,Math.floor(num(g(r,'qty')))||1),jpy,rate,fee,amount,drive:safeUrl(g(r,'drive')??''),note:String(g(r,'note')??''),raw};
+    const e={id,at:(I.own&&num(r.logged_at))||n+1,type,date:pDate(g(r,'date')),cat:type==='cost'||type==='move'?'':cat,batch:bm?'BOX-'+bm[1].padStart(2,'0'):b,item:String(g(r,'item')??'').trim(),itemId:'',ref:g(r,'ref'),qty:type==='cost'?1:Math.max(1,Math.floor(num(g(r,'qty')))||1),jpy,rate,fee,amount,drive:safeUrl(g(r,'drive')??''),note:String(g(r,'note')??''),raw,...(I.own&&{fund:FUND[r.fund]?r.fund:'',mv:MV[r.move]?r.move:'',ctype:CT.includes(r.cost_type)?r.cost_type:''})};
     if(ok&&type==='buy')ids.set(String(oid),id);
-    if(!e.date)w.date++;if(!amount)w.amount++;if(!e.cat&&type!=='cost')w.cat++;
+    if(!e.date)w.date++;if(!amount)w.amount++;if(!e.cat&&type!=='cost'&&type!=='move')w.cat++;
     out.push(e);
     if(type==='buy'){
       if(sell>0)out.push({id:id+':sale',at:e.at,type:'sale',date:pDate(g(r,'sdate'))||e.date,cat,batch:e.batch,item:e.item,itemId:id,qty:e.qty,jpy:0,rate:0,fee:false,amount:r2(sell),drive:'',note:''});
@@ -494,7 +568,7 @@ function settings(){
     <button class="btn k" data-act="impgo"${c.list.length?'':' disabled'}>Import ${c.list.length} entries</button></div>`;
   }else{
     d.innerHTML=`<div class="dlg"><div class="top"><h2>Data &amp; settings</h2><button class="btn s" data-act="close">Close</button></div>
-    <section><h3>Opening cash</h3><p class="mute sm">Cash you had before the first entry here.</p><div class="wrap"><input id="open" type="number" inputmode="decimal" step="0.01" aria-label="Opening cash in RM" value="${esc(S.opening||'')}" placeholder="RM" style="flex:1 1 140px;width:auto"><button class="btn k" data-act="saveopen">Save</button></div></section>
+    <section><h3>Opening cash</h3><p class="mute sm">The cash you already have in each fund. ${!S.opens&&num(S.opening)?`You set ${rm(num(S.opening))} as one total; split it here.`:''}</p><div class="two">${Object.keys(FUND).map(k=>`<label class="sm">${FUND[k]} (RM)<input id="open-${k}" type="number" inputmode="decimal" step="0.01" value="${esc(S.opens?S.opens[k]:'')}" placeholder="0" style="margin-top:6px"></label>`).join('')}</div><label class="sm">Balance as of<input id="open-date" type="date" value="${esc(S.opens?S.openDate:today())}" style="margin-top:6px"></label><p class="mute sm">Entries from this date on change your funds. Older ones still count in profit, but leave the balance alone.</p><button class="btn k" data-act="saveopen">Save opening cash</button></section>
     <section><h3>Import CSV</h3><p class="mute sm">Restore a backup or move your entries to another device.</p><label class="btn" style="cursor:pointer">Choose CSV file<input type="file" id="csv" accept=".csv,text/csv" style="position:absolute;opacity:0;width:1px;height:1px"></label></section>
     <section><h3>Export</h3><p class="mute sm">Entries are saved in this browser only. Export a CSV regularly as backup.</p><button class="btn k" data-act="export">Export CSV (${S.entries.length})</button></section>
     <section><h3>Google Sheets sync</h3>${S.hook?`<p class="sm"><b class="good">Connected.</b> ${n?n+' waiting to sync':'Nothing waiting'}</p><div class="wrap"><button class="btn k" data-act="sync"${n?'':' disabled'}>Sync now</button><button class="btn" data-act="disc">Disconnect</button></div>`:`<ol class="sm mute"><li>Create a new Google Sheet, then open Extensions › Apps Script.</li><li>Replace the code there with the script below and save.</li><li>Deploy › New deployment › Web app. Execute as: Me. Access: Anyone.</li><li>Paste the web app URL here.</li></ol><button class="btn" data-act="gas">Copy script</button><div class="wrap"><input id="hook" type="url" placeholder="https://script.google.com/macros/s/…/exec" aria-label="Web app URL" style="flex:1 1 200px;width:auto"><button class="btn k" data-act="conn">Connect</button></div>`}<p class="sm" role="status">${esc(syncMsg)}</p></section></div>`;
@@ -513,15 +587,16 @@ function route(){const h=location.hash.slice(1),n=TABS.some(t=>t[0]===h)?h:'over
 function openLog(f){form=f;if(tab==='log'){render();scrollTo(0,0)}else location.hash='log'}
 const A={
   new:d=>openLog(newForm(d.type,{...(d.cat&&{cat:d.cat}),...(d.batch&&{batch:d.batch})})),
+  mon(d){mo=addM(mo,+d.v);drawMonth()},mfund(d){mf=d.v;drawMonth()},
   sell:d=>openLog(newForm('sale',{itemId:d.id})),addcost:d=>openLog(newForm('cost',{itemId:d.id})),
-  edit(d){const e=byId(d.id);openLog(newForm(e.type,{...e,itemId:parent(e)?e.itemId:'',cat:catOf(e)||'watch',batch:batchOf(e),qty:e.qty||1,cur:e.jpy&&e.rate?'JPY':'MYR',jpy:e.jpy||'',rate:e.rate||S.rate,amount:e.amount||''}))},
+  edit(d){const e=byId(d.id);openLog(newForm(e.type,{...e,itemId:parent(e)?e.itemId:'',cat:catOf(e)||'watch',batch:batchOf(e),qty:e.qty||1,ctype:e.ctype||'Other',fund:e.fund||'',cur:e.jpy&&e.rate?'JPY':'MYR',jpy:e.jpy||'',rate:e.rate||S.rate,amount:e.amount||''}))},
   del:d=>del(d.id),cancel(){form=null;location.hash='overview'},
   more(){shown+=20;$('#act').innerHTML=activity(calc())},ifl(d){ifl=d.v;render()},
-  seg(d){if(d.n==='type'&&d.v!==form.type){form.cur=d.v==='buy'?'JPY':'MYR';form.fee=d.v==='buy';if(d.v==='buy')form.itemId=''}form[d.n]=d.v;drawForm()},
+  seg(d){if(d.n==='type'&&d.v!==form.type){form.cur=d.v==='buy'?'JPY':'MYR';form.fee=d.v==='buy';if(d.v==='buy')form.itemId='';form.fund=d.v==='move'?'watch':''}form[d.n]=d.v;drawForm()},
   addbatch(){let n=1;const has=x=>calc().batches.some(b=>b.name.toLowerCase()===x.toLowerCase());while(has('BOX-'+String(n).padStart(2,'0')))n++;const v=prompt('Batch name','BOX-'+String(n).padStart(2,'0'))?.trim();if(!v)return;if(has(v))return toast('That batch already exists');commit(()=>S.batches.push(v));render()},
   rmbatch(d){commit(()=>S.batches=S.batches.filter(b=>b!==d.b));render()},
-  settings(){imp=null;settings()},opening(){imp=null;settings();$('#open').focus()},close:()=>$('#dlg').close(),
-  saveopen(){if(commit(()=>S.opening=r2(num($('#open').value)))){$('#dlg').close();render();toast('Opening cash saved')}},
+  settings(){imp=null;settings()},opening(){imp=null;settings();$('#open-watch').focus()},close:()=>$('#dlg').close(),
+  saveopen(){const w=r2(num($('#open-watch').value)),b=r2(num($('#open-bundle').value)),d=$('#open-date').value;if(commit(()=>{S.opens={watch:w,bundle:b};S.opening=r2(w+b);S.openDate=d})){$('#dlg').close();render();toast('Opening cash saved')}},
   export:exportCsv,impback(){imp=null;settings()},
   impgo(){const c=convert(imp);if(!commit(()=>{S.entries.push(...c.list);c.list.forEach(e=>S.pending[e.id]='upsert')}))return;imp=null;settings();$('#dlg').scrollTop=0;render();toast(`${c.list.length} entries imported`);sync()},
   sync:()=>sync(true),conn:()=>connect($('#hook').value),
@@ -535,8 +610,8 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.form?.id==='form'&&t.name&&t.name!=='target'){form[t.name]=t.type==='checkbox'?t.checked:t.value;$('#err').textContent='';if($('#calc'))$('#calc').innerHTML=calcHtml()}});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='flt'){flt=t.value;shown=8;$('#act').innerHTML=activity(calc())}
-  else if(t.name==='target'){form.itemId=t.value.startsWith('i:')?t.value.slice(2):'';form.batch=t.value.startsWith('b:')?t.value.slice(2):''}
-  else if(t.name==='itemId')drawForm();
+  else if(t.name==='target'){form.itemId=t.value.startsWith('i:')?t.value.slice(2):'';form.batch=t.value.startsWith('b:')?t.value.slice(2):'';drawForm()}
+  else if(t.name==='itemId'||t.name==='mv'||t.name==='date')drawForm();
   else if(t.dataset.map){if(t.dataset.map==='def')imp.def=t.value;else t.value?imp.map[t.dataset.map]=t.value:delete imp.map[t.dataset.map];settings()}
   else if(t.id==='csv'&&t.files[0]){const f=t.files[0],r=parseCsv(await f.text());r.length?startImport({key:'csv',path:'',name:f.name,rows:r}):toast('No rows found in that CSV')}});
 const tip=e=>{const b=e.target.closest?.('[data-bar]');$('.tip')?.remove();if(!b)return;const x=CH[b.dataset.bar],p=$('#plot'),t=document.createElement('div');t.className='tip';t.innerHTML=`<b>${fd(x.a,false)} – ${fd(x.b,false)}</b><br>Watches ${rm(x.watch)}<br>Bundles ${rm(x.bundle)}`;p.append(t);const r=b.getBoundingClientRect(),q=p.getBoundingClientRect(),h=t.offsetWidth/2;t.style.left=Math.max(h,Math.min(q.width-h,r.left+r.width/2-q.left))+'px'};
